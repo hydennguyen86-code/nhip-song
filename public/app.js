@@ -1655,7 +1655,7 @@ function attachContext(view) {
 
   function fieldHtml(f) {
     const v = S.draft[f.id];
-    const label = `<div class="ctx-label">${esc(f.label)}</div>`;
+    const label = `<div class="ctx-label">${esc(f.label)}${f.type === 'multi' ? ' <span class="ctx-hint">· chọn được nhiều mục, ví dụ đi bộ nhẹ + tay trước</span>' : ''}</div>`;
     let body = '';
     if (f.type === 'multi' || f.type === 'choice') {
       const sel = f.type === 'multi' ? (Array.isArray(v) ? v : []) : (v == null ? [] : [v]);

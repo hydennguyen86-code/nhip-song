@@ -539,6 +539,18 @@ describe('gym split and new sports (Nov 2026)', () => {
     assert.deepEqual(contextLabels({ workout: ['chest_tri', 'shoulder_bi'] }), ['Tập ngực / tay sau', 'Tập vai / tay trước']);
   });
 
+  test('arm-only days: tay trước / tay sau are their own options and factors, and pair with another sport', () => {
+    assert.deepEqual(normalizeContext({ workout: ['walk', 'biceps'] }), { workout: ['walk', 'biceps'] });
+    assert.deepEqual(normalizeContext({ workout: ['triceps'] }), { workout: ['triceps'] });
+    const f = (id) => FACTORS.find((x) => x.id === id);
+    assert.equal(f('biceps').test({ workout: ['walk', 'biceps'] }), true);
+    assert.equal(f('walk').test({ workout: ['walk', 'biceps'] }), true);
+    assert.equal(f('shoulder_bi').test({ workout: ['biceps'] }), false, 'an arm day is not a shoulder day');
+    assert.equal(f('chest_tri').test({ workout: ['triceps'] }), false);
+    assert.equal(f('biceps').dose({ workout: ['biceps', 'triceps'], _gym_load: 40 }), 20, 'gym load is shared between the parts ticked');
+    assert.deepEqual(contextLabels({ workout: ['walk', 'biceps'] }), ['Đi bộ nhẹ', 'Tập tay trước']);
+  });
+
   test('badminton and swimming are their own sports, not pickleball or "Cardio khác"', () => {
     const d = '2026-11-10';
     const days = buildDayFacts({
