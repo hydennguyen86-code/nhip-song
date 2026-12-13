@@ -16,6 +16,8 @@ export const CONTEXT_FIELDS = Object.freeze([
     options: [
       { id: 'chest_tri', label: 'Ngực / Tay sau', group: 'gym' },
       { id: 'shoulder_bi', label: 'Vai / Tay trước', group: 'gym' },
+      { id: 'biceps', label: 'Tay trước', group: 'gym' },
+      { id: 'triceps', label: 'Tay sau', group: 'gym' },
       { id: 'leg', label: 'Chân / Đùi', group: 'gym' },
       { id: 'gym_full', label: 'Gym toàn thân', group: 'gym' },
       // Old gym split (before Nov 2026): still valid so saved days keep working,
@@ -133,7 +135,7 @@ export function listContexts(db, userId, oldest, newest) {
 
 const bedMinutes = (t) => { const [h, m] = String(t).split(':').map(Number); const mins = h * 60 + m; return mins < 5 * 60 ? mins + 24 * 60 : mins; };
 const hasWorkout = (c, id) => Array.isArray(c.workout) && c.workout.includes(id);
-const GYM_PARTS = ['chest_tri', 'shoulder_bi', 'leg', 'gym_full', 'chest_back', 'shoulder_arm', 'chest_triceps', 'back_biceps'];
+const GYM_PARTS = ['chest_tri', 'shoulder_bi', 'biceps', 'triceps', 'leg', 'gym_full', 'chest_back', 'shoulder_arm', 'chest_triceps', 'back_biceps'];
 /** Old split days count toward the new split's pattern: a "ngực / lưng" day is a chest day, a "vai / tay" day a shoulder day. */
 const LEGACY_PART = { chest_tri: ['chest_back', 'chest_triceps'], shoulder_bi: ['shoulder_arm', 'back_biceps'] };
 const hasPart = (c, id) => hasWorkout(c, id) || (LEGACY_PART[id] || []).some((old) => hasWorkout(c, old));
@@ -180,6 +182,9 @@ const watchSport = (id, label, kind, unit = 'load') => ({
 export const FACTORS = Object.freeze([
   { id: 'chest_tri', label: 'Tập ngực / tay sau', source: 'context', test: (c) => hasPart(c, 'chest_tri'), dose: gymShare, minutes: gymMinShare, unit: 'load' },
   { id: 'shoulder_bi', label: 'Tập vai / tay trước', source: 'context', test: (c) => hasPart(c, 'shoulder_bi'), dose: gymShare, minutes: gymMinShare, unit: 'load' },
+  // Arm-only days (Dec 2026): their own factors, not merged into the shoulder or chest day.
+  { id: 'biceps', label: 'Tập tay trước', source: 'context', test: (c) => hasWorkout(c, 'biceps'), dose: gymShare, minutes: gymMinShare, unit: 'load' },
+  { id: 'triceps', label: 'Tập tay sau', source: 'context', test: (c) => hasWorkout(c, 'triceps'), dose: gymShare, minutes: gymMinShare, unit: 'load' },
   { id: 'leg', label: 'Tập chân / đùi', source: 'context', test: (c) => hasWorkout(c, 'leg'), dose: gymShare, minutes: gymMinShare, unit: 'load' },
   { id: 'gym_full', label: 'Gym toàn thân', source: 'context', test: (c) => hasWorkout(c, 'gym_full'), dose: gymShare, minutes: gymMinShare, unit: 'load' },
   watchSport('pickleball', 'Pickleball', 'racket'),
